@@ -16,16 +16,11 @@ function formatarNumero(numero) {
   return numero.toLocaleString('pt-BR')
 }
 
-function normalizar(texto) {
-  return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-}
-
 function App() {
   const [estados, setEstados] = useState([])
   const [carregandoEstados, setCarregandoEstados] = useState(true)
   const [uf, setUf] = useState('')
   const [municipios, setMunicipios] = useState([])
-  const [filtro, setFiltro] = useState('')
   const [idSelecionado, setIdSelecionado] = useState(null)
   const [detalhe, setDetalhe] = useState(null)
   const [mensagem, setMensagem] = useState({ texto: '', tipo: '' })
@@ -61,7 +56,6 @@ function App() {
   useEffect(() => {
     let ignorar = false
 
-    setFiltro('')
     setIdSelecionado(null)
     setDetalhe(null)
     setMunicipios([])
@@ -122,15 +116,9 @@ function App() {
     }
   }, [idSelecionado])
 
-  const textoFiltro = normalizar(filtro.trim())
-  const encontrados = municipios.filter((m) => normalizar(m.nome).includes(textoFiltro))
-
   let total = ''
   if (municipios.length > 0) {
-    total =
-      textoFiltro === ''
-        ? '(' + formatarNumero(municipios.length) + ')'
-        : '(' + encontrados.length + ' de ' + formatarNumero(municipios.length) + ')'
+    total = '(' + formatarNumero(municipios.length) + ')'
   }
 
   function montarDadosDetalhe(municipio) {
@@ -176,15 +164,7 @@ function App() {
               {estado.nome} ({estado.sigla})
             </option>
           ))}
-        </select>{' '}
-        <input
-          type="search"
-          placeholder="Filtrar município"
-          aria-label="Filtrar município"
-          value={filtro}
-          onChange={(e) => setFiltro(e.target.value)}
-          disabled={municipios.length === 0}
-        />
+        </select>
       </form>
 
       <p role="status" className={'mensagem ' + mensagem.tipo}>
@@ -210,10 +190,7 @@ function App() {
         {municipios.length === 0 && (
           <li className="vazio">Selecione um estado para ver os municípios.</li>
         )}
-        {municipios.length > 0 && encontrados.length === 0 && (
-          <li className="vazio">Nenhum município encontrado.</li>
-        )}
-        {encontrados.map((municipio) => (
+        {municipios.map((municipio) => (
           <li key={municipio.id}>
             <button
               type="button"
